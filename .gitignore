@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+*.tmp
+configs/
+docker_dir/
+docker_run.sh
+x*.py
