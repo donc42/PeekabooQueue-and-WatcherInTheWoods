@@ -114,7 +114,8 @@ class BLEWatcher:
         if debug:
             print("Services resolved.")
 
-        self.UUID = None
+        self.read_UUID = None
+        self.write_UUID = None
 
         objs = mngr.GetManagedObjects()
 
@@ -122,12 +123,15 @@ class BLEWatcher:
             if 'org.bluez.GattCharacteristic1' in ifaces:
                 char = ifaces['org.bluez.GattCharacteristic1']
                 #print(path, char.get("UUID"), char.get("Flags"))
-                if 'notify' in char.get("Flags") and 'write' in char.get("Flags") and 'write-without-response' in char.get("Flags"):
-                    self.UUID = char.get("UUID")
+                flags = char.get("Flags")
+                if 'notify' in flags and 'read' in flags:
+                    self.read_UUID = char.get("UUID")
+                if 'write' in flags and 'write-without-response' in flags:
+                    self.write_UUID = char.get("UUID")
 
         if debug:
-            print(f"UUID={self.UUID}")
-        if self.UUID is None:
+            print(f"read_UUID={self.read_UUID} write UUID={self.write_UUID}")
+        if self.read_UUID is None or self.write_UUID is None:
             raise RuntimeError("Characteristics uuid not found")
 
         # Find characteristics
@@ -140,9 +144,10 @@ class BLEWatcher:
             if path.startswith(dev_path) and 'org.bluez.GattCharacteristic1' in ifaces:
                 char = ifaces['org.bluez.GattCharacteristic1']
                 uuid = char['UUID']
-                if uuid == self.UUID:
+                if uuid == self.write_UUID:
                    self.write_char = self.bus.get('org.bluez', path)
-                   self.notify_char = self.write_char #self.bus.get('org.bluez', path)
+                elif uuid == self.read_UUID:
+                   self.notify_char = self.bus.get('org.bluez', path)
 
         if not self.write_char or not self.notify_char:
             raise RuntimeError("Characteristics not found")
