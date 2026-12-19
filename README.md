@@ -1,6 +1,6 @@
 **Use at your own risk.**
 
-This software was written for my own real-world systems, including heavy machinery control. While I run it daily in production environments, it comes with no warranties or guarantees. If you choose to use it in safety-critical applications, you assume all responsibility.
+This software was written for my own real-world systems. While I run it daily in production environments, it comes with no warranties or guarantees. If you choose to use it in safety-critical applications, you assume all responsibility.
 
 # PeekabooQueue-and-WatcherInTheWoods
 

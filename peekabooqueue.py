@@ -18,16 +18,20 @@ class PeekabooQueue(queue.Queue):
         self.is_shutdown = False
 
         self.QInsertEvent = threading.Event()
+        self._evt_lock = threading.Lock()
+
 
     def put(self, item, block=True, timeout=None):
-        rslt = super().put(item, block, timeout)
-        self.QInsertEvent.set()
+        with self._evt_lock:
+            rslt = super().put(item, block, timeout)
+            self.QInsertEvent.set()
         return rslt
 
     def get(self, block=True, timeout=None):
         rslt = super().get(block, timeout)
-        if super().qsize() == 0: #no more data
-            self.QInsertEvent.clear()
+        with self._evt_lock:
+            if super().qsize() == 0: #no more data
+                self.QInsertEvent.clear()
         return rslt
 
  
